@@ -1,0 +1,344 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0f1117;
+    color: white;
+    min-height: 100vh;
+    transition: 0.3s ease;
+}
+
+
+/* ==========================
+            HEADER
+========================== */
+
+header {
+    height: 80px;
+    background: #181b23;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    border-bottom: 1px solid #2d3240;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+header button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 14px;
+    background: #252b36;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+header button:hover {
+    transform: translateY(-2px);
+    background: #30384a;
+}
+
+header button:active {
+    transform: scale(0.95);
+}
+
+
+/* ==========================
+            SIDEBAR
+========================== */
+
+#sidebar {
+    position: fixed;
+    left: 0;
+    top: 80px;
+    width: 220px;
+    height: calc(100vh - 80px);
+    background: #161922;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#sidebar ul {
+    list-style: none;
+}
+
+#sidebar li {
+    background: #252b36;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+}
+
+#sidebar li:hover {
+    transform: translateX(5px);
+    background: #30384a;
+}
+
+#sidebar li button {
+    width: 100%;
+    padding: 15px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+
+/* ==========================
+            MAIN AREA
+========================== */
+
+main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+
+/* ==========================
+            DISPLAY
+========================== */
+
+.display-container {
+    background: #181b23;
+    border-radius: 22px;
+    padding: 30px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#expression-display {
+    text-align: right;
+    color: #9aa0ad;
+    font-size: 22px;
+    min-height: 30px;
+    word-break: break-all;
+    overflow-x: auto;
+}
+
+#result-display {
+    text-align: right;
+    font-size: 52px;
+    margin-top: 15px;
+    word-break: break-all;
+    overflow-x: auto;
+}
+
+
+/* ==========================
+         MAIN BUTTONS
+========================== */
+
+.buttons-container {
+    margin-top: 25px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.buttons-container button {
+    height: 72px;
+    border: none;
+    border-radius: 18px;
+    background: #252b36;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.buttons-container button:hover {
+    transform: translateY(-4px);
+    background: #30384a;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.buttons-container button:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 14px rgba(76, 139, 245, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.08);
+}
+
+.buttons-container button:last-child {
+    grid-column: span 4;
+}
+
+
+/* ==========================
+        SCIENTIFIC PANEL
+========================== */
+
+#scientific-panel {
+    position: fixed;
+    right: -350px;
+    top: 80px;
+    width: 320px;
+    height: calc(100vh - 80px);
+    background: #181b23;
+    padding: 20px;
+    transition: 0.3s ease;
+    overflow-y: auto;
+    border-left: 1px solid #333;
+    z-index: 1000;
+}
+
+#scientific-panel.active {
+    right: 0;
+}
+
+#scientific-panel h2 {
+    margin-bottom: 20px;
+}
+
+.scientific-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.scientific-grid button {
+    height: 60px;
+    border: none;
+    border-radius: 14px;
+    background: #252b36;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.scientific-grid button:hover {
+    transform: translateY(-4px);
+    background: #30384a;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.scientific-grid button:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 14px rgba(76, 139, 245, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.08);
+}
+
+
+/* ==========================
+          LIGHT MODE
+========================== */
+
+.light-mode {
+    background: #f4f5f8;
+    color: #111;
+}
+
+.light-mode header,
+.light-mode #sidebar,
+.light-mode .display-container,
+.light-mode #scientific-panel {
+    background: white;
+    color: #111;
+}
+
+.light-mode header button,
+.light-mode .buttons-container button,
+.light-mode .scientific-grid button,
+.light-mode #sidebar li {
+    background: #e8eaee;
+    color: #111;
+}
+
+.light-mode #sidebar li:hover,
+.light-mode .buttons-container button:hover,
+.light-mode .scientific-grid button:hover,
+.light-mode header button:hover {
+    background: #dfe3ea;
+}
+
+.light-mode #sidebar li button {
+    color: #111;
+}
+
+.light-mode #expression-display {
+    color: #666;
+}
+
+
+/* ==========================
+         SCROLLBAR
+========================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3d4657;
+    border-radius: 20px;
+}
+
+
+/* ==========================
+         RESPONSIVE
+========================== */
+
+@media (max-width: 900px) {
+    header {
+        padding: 0 15px;
+    }
+    .logo {
+        font-size: 24px;
+    }
+    #sidebar {
+        display: none;
+    }
+    main {
+        margin-left: 0;
+        padding: 15px;
+    }
+    .buttons-container button {
+        height: 60px;
+        font-size: 18px;
+    }
+    #result-display {
+        font-size: 38px;
+    }
+    #scientific-panel {
+        width: 100%;
+        right: -100%;
+    }
+    #scientific-panel.active {
+        right: 0;
+    }
+}
+
+@media (max-width: 500px) {
+    .buttons-container {
+        gap: 10px;
+    }
+    .buttons-container button {
+        height: 55px;
+        font-size: 16px;
+    }
+    #expression-display {
+        font-size: 18px;
+    }
+    #result-display {
+        font-size: 30px;
+    }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SciCal - Scientific Calculator</title>
+
+    <meta name="description" content="SciCal - Advanced Scientific Calculator with scientific functions, matrix support, equation solver and more.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+
+        <div class="logo">SciCal</div>
+
+        <div class="header-buttons">
+            <button type="button" id="theme-toggle">🌙</button>
+            <button type="button" id="history-btn">History</button>
+        </div>
+
+    </header>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+
+        <ul>
+
+            <li>
+                <button type="button" id="equation-btn">
+                    Equation Solver
+                </button>
+            </li>
+
+            <li>
+                <button type="button" id="matrix-btn">
+                    Matrix
+                </button>
+            </li>
+
+            <li>
+                <button type="button" id="statistics-btn">
+                    Statistics
+                </button>
+            </li>
+
+            <li>
+                <button type="button" id="programmer-btn">
+                    Programmer Mode
+                </button>
+            </li>
+
+            <li>
+                <button type="button" id="conversion-btn">
+                    Conversions
+                </button>
+            </li>
+
+            <li>
+                <button type="button" id="scientificplus-btn">
+                    Scientific+
+                </button>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- Scientific+ Panel -->
+    <div id="scientific-panel">
+
+        <h2>Scientific+ Functions</h2>
+
+        <div class="scientific-grid">
+
+            <button type="button">nCr</button>
+            <button type="button">nPr</button>
+
+            <button type="button">10ˣ</button>
+            <button type="button">eˣ</button>
+
+            <button type="button">|x|</button>
+            <button type="button">∛x</button>
+
+            <button type="button">EXP</button>
+            <button type="button">Rand()</button>
+
+            <button type="button">Round()</button>
+            <button type="button">Floor()</button>
+
+            <button type="button">Ceil()</button>
+
+        </div>
+
+    </div>
+
+    <!-- Main Calculator Area -->
+    <main>
+
+        <!-- Display -->
+        <div class="display-container">
+
+            <div id="expression-display">0</div>
+
+            <div id="result-display">
+                0
+            </div>
+
+        </div>
+
+        <!-- Calculator Buttons -->
+        <div class="buttons-container">
+
+            <!-- Top Controls -->
+            <button type="button">SHIFT</button>
+            <button type="button">ALPHA</button>
+            <button type="button">MODE</button>
+            <button type="button">ON</button>
+
+            <!-- Angle -->
+            <button type="button">DEG</button>
+            <button type="button">RAD</button>
+            <button type="button">x²</button>
+            <button type="button">x³</button>
+
+            <!-- Power and Root -->
+            <button type="button">xʸ</button>
+            <button type="button">√</button>
+            <button type="button">ⁿ√x</button>
+            <button type="button">x⁻¹</button>
+
+            <!-- Trigonometry -->
+            <button type="button">sin</button>
+            <button type="button">cos</button>
+            <button type="button">tan</button>
+            <button type="button">log</button>
+
+            <!-- Inverse Trigonometry -->
+            <button type="button">sin⁻¹</button>
+            <button type="button">cos⁻¹</button>
+            <button type="button">tan⁻¹</button>
+            <button type="button">ln</button>
+
+            <!-- Constants -->
+            <button type="button">(</button>
+            <button type="button">)</button>
+            <button type="button">π</button>
+            <button type="button">e</button>
+
+            <!-- Numbers -->
+            <button type="button">7</button>
+            <button type="button">8</button>
+            <button type="button">9</button>
+            <button type="button">/</button>
+
+            <button type="button">4</button>
+            <button type="button">5</button>
+            <button type="button">6</button>
+            <button type="button">*</button>
+
+            <button type="button">1</button>
+            <button type="button">2</button>
+            <button type="button">3</button>
+            <button type="button">-</button>
+
+            <button type="button">0</button>
+            <button type="button">.</button>
+            <button type="button">=</button>
+            <button type="button">+</button>
+
+            <!-- Utilities -->
+            <button type="button">AC</button>
+            <button type="button">DEL</button>
+            <button type="button">%</button>
+            <button type="button">!</button>
+
+            <!-- Memory -->
+            <button type="button">ANS</button>
+
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
