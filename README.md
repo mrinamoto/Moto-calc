@@ -4,6 +4,8 @@
 
 Moto Calc is a responsive scientific calculator with safe expression parsing, voice-controlled input, persistent history, calculator memory, keyboard support, and accessible dark and light themes. It runs as a dependency-free browser application.
 
+Special thanks to **Mishara Mostafa** for providing the original calculator project foundation and granting permission to modify, redesign, rebrand, and publish the project.
+
 ## Features
 
 - Basic arithmetic, parentheses, percentages, factorials, constants, and previous-answer reuse
