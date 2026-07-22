@@ -1,193 +1,136 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SciCal - Scientific Calculator</title>
-
-    <meta name="description" content="SciCal - Advanced Scientific Calculator with scientific functions, matrix support, equation solver and more.">
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d1a">
+  <meta name="description" content="Moto Calc is a modern scientific and voice calculator with safe expression parsing, history, memory, and accessible themes.">
+  <meta name="application-name" content="Moto Calc">
+  <meta property="og:title" content="Moto Calc | Scientific & Voice Calculator">
+  <meta property="og:description" content="Calculate smarter. Speak naturally.">
+  <title>Moto Calc | Scientific &amp; Voice Calculator</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="moto-calc-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-    <!-- Header -->
-    <header>
-
-        <div class="logo">SciCal</div>
-
-        <div class="header-buttons">
-            <button type="button" id="theme-toggle">🌙</button>
-            <button type="button" id="history-btn">History</button>
-        </div>
-
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#calculator" aria-label="Moto Calc home">
+        <span class="brand-mark" aria-hidden="true"><span>M</span><i></i><i></i><i></i></span>
+        <span><strong>Moto Calc</strong><small>Calculate smarter. Speak naturally.</small></span>
+      </a>
+      <nav class="header-actions" aria-label="Application controls">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Toggle theme">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <button class="icon-button" id="history-toggle" type="button" aria-label="Open calculation history" aria-controls="history-panel" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>
+        </button>
+      </nav>
     </header>
 
-    <!-- Sidebar -->
-    <aside id="sidebar">
-
-        <ul>
-
-            <li>
-                <button type="button" id="equation-btn">
-                    Equation Solver
-                </button>
-            </li>
-
-            <li>
-                <button type="button" id="matrix-btn">
-                    Matrix
-                </button>
-            </li>
-
-            <li>
-                <button type="button" id="statistics-btn">
-                    Statistics
-                </button>
-            </li>
-
-            <li>
-                <button type="button" id="programmer-btn">
-                    Programmer Mode
-                </button>
-            </li>
-
-            <li>
-                <button type="button" id="conversion-btn">
-                    Conversions
-                </button>
-            </li>
-
-            <li>
-                <button type="button" id="scientificplus-btn">
-                    Scientific+
-                </button>
-            </li>
-
-        </ul>
-
-    </aside>
-
-    <!-- Scientific+ Panel -->
-    <div id="scientific-panel">
-
-        <h2>Scientific+ Functions</h2>
-
-        <div class="scientific-grid">
-
-            <button type="button">nCr</button>
-            <button type="button">nPr</button>
-
-            <button type="button">10ˣ</button>
-            <button type="button">eˣ</button>
-
-            <button type="button">|x|</button>
-            <button type="button">∛x</button>
-
-            <button type="button">EXP</button>
-            <button type="button">Rand()</button>
-
-            <button type="button">Round()</button>
-            <button type="button">Floor()</button>
-
-            <button type="button">Ceil()</button>
-
+    <main id="calculator" class="workspace">
+      <section class="calculator-card" aria-label="Scientific calculator">
+        <div class="mode-bar">
+          <div class="segmented" aria-label="Angle mode">
+            <button type="button" data-mode="DEG" class="active" aria-pressed="true">DEG</button>
+            <button type="button" data-mode="RAD" aria-pressed="false">RAD</button>
+          </div>
+          <div class="status-pills">
+            <span id="memory-indicator" class="status-pill" hidden>M</span>
+            <span id="voice-state" class="status-pill" data-state="idle">Voice ready</span>
+          </div>
         </div>
 
-    </div>
+        <section class="display" aria-label="Calculator display">
+          <div class="display-label"><span>Expression</span><span id="mode-label">Degrees</span></div>
+          <div id="expression-display" class="expression" aria-label="Current expression">0</div>
+          <div id="result-display" class="result" aria-live="polite" aria-atomic="true">0</div>
+          <div id="display-message" class="display-message" aria-live="polite">Ready</div>
+        </section>
 
-    <!-- Main Calculator Area -->
-    <main>
-
-        <!-- Display -->
-        <div class="display-container">
-
-            <div id="expression-display">0</div>
-
-            <div id="result-display">
-                0
-            </div>
-
+        <div class="voice-row">
+          <button id="voice-button" class="voice-button" type="button" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+            <span>Speak calculation</span>
+          </button>
+          <button id="scientific-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="scientific-keys">Scientific <span aria-hidden="true">⌃</span></button>
         </div>
+        <p id="voice-transcript" class="transcript" aria-live="polite"></p>
 
-        <!-- Calculator Buttons -->
-        <div class="buttons-container">
+        <section id="scientific-keys" class="key-grid scientific-grid" aria-label="Scientific functions">
+          <button type="button" data-input="sin(" class="key scientific">sin</button>
+          <button type="button" data-input="cos(" class="key scientific">cos</button>
+          <button type="button" data-input="tan(" class="key scientific">tan</button>
+          <button type="button" data-input="asin(" class="key scientific">sin⁻¹</button>
+          <button type="button" data-input="acos(" class="key scientific">cos⁻¹</button>
+          <button type="button" data-input="atan(" class="key scientific">tan⁻¹</button>
+          <button type="button" data-input="log(" class="key scientific">log</button>
+          <button type="button" data-input="ln(" class="key scientific">ln</button>
+          <button type="button" data-input="sqrt(" class="key scientific">√x</button>
+          <button type="button" data-input="cbrt(" class="key scientific">∛x</button>
+          <button type="button" data-action="square" class="key scientific">x²</button>
+          <button type="button" data-action="cube" class="key scientific">x³</button>
+          <button type="button" data-input="^" class="key scientific">xʸ</button>
+          <button type="button" data-action="reciprocal" class="key scientific">1/x</button>
+          <button type="button" data-input="10^" class="key scientific">10ˣ</button>
+          <button type="button" data-input="e^" class="key scientific">eˣ</button>
+          <button type="button" data-input="abs(" class="key scientific">|x|</button>
+          <button type="button" data-input="!" class="key scientific">n!</button>
+          <button type="button" data-input="nCr(" class="key scientific">nCr</button>
+          <button type="button" data-input="nPr(" class="key scientific">nPr</button>
+        </section>
 
-            <!-- Top Controls -->
-            <button type="button">SHIFT</button>
-            <button type="button">ALPHA</button>
-            <button type="button">MODE</button>
-            <button type="button">ON</button>
+        <section class="memory-row" aria-label="Calculator memory">
+          <button type="button" data-action="memory-clear">MC</button>
+          <button type="button" data-action="memory-recall">MR</button>
+          <button type="button" data-action="memory-add">M+</button>
+          <button type="button" data-action="memory-subtract">M−</button>
+          <button type="button" data-input="Ans">Ans</button>
+        </section>
 
-            <!-- Angle -->
-            <button type="button">DEG</button>
-            <button type="button">RAD</button>
-            <button type="button">x²</button>
-            <button type="button">x³</button>
+        <section class="key-grid main-grid" aria-label="Calculator keypad">
+          <button type="button" data-action="clear" class="key danger">AC</button>
+          <button type="button" data-action="delete" class="key utility" aria-label="Delete last input">DEL</button>
+          <button type="button" data-input="(" class="key utility">(</button>
+          <button type="button" data-input=")" class="key utility">)</button>
+          <button type="button" data-input="%" class="key operator">%</button>
+          <button type="button" data-input="7" class="key number">7</button>
+          <button type="button" data-input="8" class="key number">8</button>
+          <button type="button" data-input="9" class="key number">9</button>
+          <button type="button" data-input="π" class="key constant">π</button>
+          <button type="button" data-input="÷" class="key operator" aria-label="Divide">÷</button>
+          <button type="button" data-input="4" class="key number">4</button>
+          <button type="button" data-input="5" class="key number">5</button>
+          <button type="button" data-input="6" class="key number">6</button>
+          <button type="button" data-input="e" class="key constant">e</button>
+          <button type="button" data-input="×" class="key operator" aria-label="Multiply">×</button>
+          <button type="button" data-input="1" class="key number">1</button>
+          <button type="button" data-input="2" class="key number">2</button>
+          <button type="button" data-input="3" class="key number">3</button>
+          <button type="button" data-action="sign" class="key utility">±</button>
+          <button type="button" data-input="−" class="key operator" aria-label="Subtract">−</button>
+          <button type="button" data-input="0" class="key number zero">0</button>
+          <button type="button" data-input="." class="key number">.</button>
+          <button type="button" data-input="," class="key utility">,</button>
+          <button type="button" data-action="equals" class="key equals" aria-label="Calculate result">=</button>
+          <button type="button" data-input="+" class="key operator" aria-label="Add">+</button>
+        </section>
+        <p class="keyboard-hint">Keyboard: numbers and operators · Enter to calculate · Esc to clear</p>
+      </section>
 
-            <!-- Power and Root -->
-            <button type="button">xʸ</button>
-            <button type="button">√</button>
-            <button type="button">ⁿ√x</button>
-            <button type="button">x⁻¹</button>
-
-            <!-- Trigonometry -->
-            <button type="button">sin</button>
-            <button type="button">cos</button>
-            <button type="button">tan</button>
-            <button type="button">log</button>
-
-            <!-- Inverse Trigonometry -->
-            <button type="button">sin⁻¹</button>
-            <button type="button">cos⁻¹</button>
-            <button type="button">tan⁻¹</button>
-            <button type="button">ln</button>
-
-            <!-- Constants -->
-            <button type="button">(</button>
-            <button type="button">)</button>
-            <button type="button">π</button>
-            <button type="button">e</button>
-
-            <!-- Numbers -->
-            <button type="button">7</button>
-            <button type="button">8</button>
-            <button type="button">9</button>
-            <button type="button">/</button>
-
-            <button type="button">4</button>
-            <button type="button">5</button>
-            <button type="button">6</button>
-            <button type="button">*</button>
-
-            <button type="button">1</button>
-            <button type="button">2</button>
-            <button type="button">3</button>
-            <button type="button">-</button>
-
-            <button type="button">0</button>
-            <button type="button">.</button>
-            <button type="button">=</button>
-            <button type="button">+</button>
-
-            <!-- Utilities -->
-            <button type="button">AC</button>
-            <button type="button">DEL</button>
-            <button type="button">%</button>
-            <button type="button">!</button>
-
-            <!-- Memory -->
-            <button type="button">ANS</button>
-
-        </div>
-
+      <aside id="history-panel" class="history-panel" aria-label="Calculation history">
+        <div class="history-heading"><div><span class="eyebrow">Your work</span><h2>History</h2></div><button id="clear-history" type="button">Clear all</button></div>
+        <ol id="history-list" class="history-list"></ol>
+        <div id="history-empty" class="empty-state"><span aria-hidden="true">∑</span><strong>No calculations yet</strong><p>Your recent expressions will appear here.</p></div>
+      </aside>
     </main>
-
-    <script src="script.js"></script>
-
+  </div>
+  <script src="calculator-engine.js"></script>
+  <script src="voice-parser.js"></script>
+  <script src="storage.js"></script>
+  <script src="script.js"></script>
 </body>
-
 </html>

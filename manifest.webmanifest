@@ -1,0 +1,10 @@
+{
+  "name": "Moto Calc Scientific Calculator",
+  "short_name": "Moto Calc",
+  "description": "A modern scientific and voice calculator.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080d1a",
+  "theme_color": "#080d1a",
+  "icons": [{ "src": "moto-calc-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

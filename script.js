@@ -1,502 +1,192 @@
-const themeBtn = document.getElementById("theme-toggle");
-const historyBtn = document.getElementById("history-btn");
+(function () {
+  "use strict";
+  const Engine = window.MotoCalcEngine;
+  const Voice = window.MotoVoiceParser;
+  const Store = window.MotoStorage;
+  const elements = {
+    expression: document.getElementById("expression-display"), result: document.getElementById("result-display"),
+    message: document.getElementById("display-message"), modeLabel: document.getElementById("mode-label"),
+    memory: document.getElementById("memory-indicator"), theme: document.getElementById("theme-toggle"),
+    historyToggle: document.getElementById("history-toggle"), historyPanel: document.getElementById("history-panel"),
+    historyList: document.getElementById("history-list"), historyEmpty: document.getElementById("history-empty"),
+    clearHistory: document.getElementById("clear-history"), scientificToggle: document.getElementById("scientific-toggle"),
+    scientificKeys: document.getElementById("scientific-keys"), voiceButton: document.getElementById("voice-button"),
+    voiceState: document.getElementById("voice-state"), transcript: document.getElementById("voice-transcript")
+  };
+  const state = {
+    expression: "", result: 0, ans: Number(Store.load("answer", 0)), angleMode: Store.load("angle-mode", "DEG"),
+    memory: Number(Store.load("memory", 0)), history: Store.load("history", []),
+    theme: Store.load("theme", "dark"), justEvaluated: false, recognition: null, listening: false
+  };
+  if (!Array.isArray(state.history)) state.history = [];
+  if (!["DEG", "RAD"].includes(state.angleMode)) state.angleMode = "DEG";
+  if (!Number.isFinite(state.memory)) state.memory = 0;
 
-const buttons = document.querySelectorAll(".buttons-container button");
-const scientificButtons = document.querySelectorAll(".scientific-grid button");
-
-const expressionDisplay = document.getElementById("expression-display");
-const resultDisplay = document.getElementById("result-display");
-
-const scientificBtn = document.getElementById("scientificplus-btn");
-const scientificPanel = document.getElementById("scientific-panel");
-
-let expression = "";
-let angleMode = "DEG";
-let lastAnswer = "";
-let history = [];
-
-/* ==========================
-    SCIENTIFIC PANEL
-========================== */
-
-scientificBtn.addEventListener("click", () => {
-    scientificPanel.classList.toggle("active");
-});
-
-/* ==========================
-      THEME TOGGLE
-========================== */
-
-themeBtn.addEventListener("click", () => {
-    document.body.classList.toggle("light-mode");
-
-    if (document.body.classList.contains("light-mode")) {
-        themeBtn.textContent = "☀️";
-    } else {
-        themeBtn.textContent = "🌙";
+  function setMessage(message, isError = false) {
+    elements.message.textContent = message;
+    elements.message.classList.toggle("error", isError);
+  }
+  function updateDisplay() {
+    elements.expression.textContent = state.expression || "0";
+    elements.expression.title = state.expression || "0";
+    elements.modeLabel.textContent = state.angleMode === "DEG" ? "Degrees" : "Radians";
+    elements.memory.hidden = state.memory === 0;
+  }
+  function showResult(value) { elements.result.textContent = Engine.formatResult(value); }
+  function resetForInput(value) {
+    if (state.justEvaluated && (/^[\d.(πe]/.test(value) || /^[a-z]/i.test(value))) state.expression = "";
+    state.justEvaluated = false;
+  }
+  function appendInput(value) {
+    resetForInput(value);
+    if (value === "." && /(?:^|[+−×÷^,(])\d*\.[\d]*$/.test(state.expression)) {
+      setMessage("A number can only contain one decimal point", true); return;
     }
-});
-
-/* ==========================
-          HISTORY
-========================== */
-
-historyBtn.addEventListener("click", () => {
-
-    if (history.length === 0) {
-        alert("No history yet.");
-        return;
+    if (["+", "−", "×", "÷", "^"].includes(value) && ["+", "−", "×", "÷", "^"].includes(state.expression.slice(-1))) {
+      if (value === "−" && state.expression.slice(-1) !== "−") state.expression += value;
+      else state.expression = state.expression.slice(0, -1) + value;
+    } else state.expression += value;
+    setMessage("Ready"); updateDisplay();
+  }
+  function wrapExpression(prefix, suffix = ")") {
+    if (!state.expression) { setMessage("Enter a value first", true); return; }
+    state.expression = `${prefix}${state.expression}${suffix}`; state.justEvaluated = false; updateDisplay();
+  }
+  function square(power) {
+    if (!state.expression || /[+−×÷^,(]$/.test(state.expression)) { setMessage("Enter a value before applying a power", true); return; }
+    state.expression += power === 2 ? "²" : "³"; state.justEvaluated = false; setMessage(power === 2 ? "Squared" : "Cubed"); updateDisplay();
+  }
+  function clearCalculator() {
+    state.expression = ""; state.result = 0; state.justEvaluated = false; showResult(0); setMessage("Cleared"); updateDisplay();
+  }
+  function deleteInput() {
+    if (state.justEvaluated) { clearCalculator(); return; }
+    const functionMatch = state.expression.match(/(?:sqrt|cbrt|asin|acos|atan|sin|cos|tan|log2|log|ln|abs|nCr|nPr)\($/);
+    state.expression = functionMatch ? state.expression.slice(0, -functionMatch[0].length) : state.expression.slice(0, -1);
+    setMessage("Deleted"); updateDisplay();
+  }
+  function toggleSign() {
+    if (!state.expression) { state.expression = "−"; updateDisplay(); return; }
+    if (/^−\(.+\)$/.test(state.expression)) state.expression = state.expression.slice(2, -1);
+    else state.expression = `−(${state.expression})`;
+    state.justEvaluated = false; updateDisplay();
+  }
+  function evaluateCurrent(source = "manual") {
+    if (!state.expression) { setMessage("Enter an expression", true); return false; }
+    try {
+      const visibleExpression = state.expression;
+      const value = Engine.evaluate(visibleExpression, { angleMode: state.angleMode, ans: state.ans });
+      state.result = value; state.ans = value; showResult(value);
+      const entry = { id: Date.now() + Math.random(), expression: visibleExpression, result: Engine.formatResult(value), angleMode: state.angleMode, timestamp: new Date().toISOString() };
+      state.history.unshift(entry); state.history = state.history.slice(0, 50);
+      Store.save("history", state.history); Store.save("answer", state.ans);
+      state.expression = Engine.formatResult(value).replace("e+", "e"); state.justEvaluated = true;
+      setMessage(source === "voice" ? "Voice calculation complete" : "Calculated"); renderHistory(); updateDisplay(); return true;
+    } catch (error) {
+      setMessage(error instanceof Engine.CalculatorError ? error.message : "Invalid expression", true);
+      elements.result.textContent = "Error"; state.justEvaluated = false; return false;
     }
-
-    alert(history.join("\n"));
-});
-
-/* ==========================
-      DISPLAY UPDATE
-========================== */
-
-function updateDisplay() {
-    expressionDisplay.textContent = expression || "0";
-}
-
-/* ==========================
-         FACTORIAL
-========================== */
-
-function factorial(n) {
-
-    if (n < 0 || !Number.isInteger(n)) {
-        return NaN;
-    }
-
-    let result = 1;
-
-    for (let i = 2; i <= n; i++) {
-        result *= i;
-    }
-
-    return result;
-}
-
-function nPr(n, r) {
-
-    if (!Number.isInteger(n) ||
-        !Number.isInteger(r) ||
-        n < 0 ||
-        r < 0 ||
-        r > n
-    ) {
-        return NaN;
-    }
-
-    return factorial(n) / factorial(n - r);
-}
-
-function nCr(n, r) {
-
-    if (!Number.isInteger(n) ||
-        !Number.isInteger(r) ||
-        n < 0 ||
-        r < 0 ||
-        r > n
-    ) {
-        return NaN;
-    }
-
-    return factorial(n) /
-        (factorial(r) * factorial(n - r));
-}
-
-updateDisplay();
-
-/* ==========================
-       MAIN BUTTONS
-========================== */
-
-buttons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const value = button.textContent;
-
-        if (value === "AC") {
-            expression = "";
-            resultDisplay.textContent = "0";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "DEL") {
-            expression = expression.slice(0, -1);
-            updateDisplay();
-            return;
-        }
-
-        if (value === "DEG") {
-            angleMode = "DEG";
-            resultDisplay.textContent = "DEG MODE";
-            return;
-        }
-
-        if (value === "RAD") {
-            angleMode = "RAD";
-            resultDisplay.textContent = "RAD MODE";
-            return;
-        }
-
-        if (value === "ANS") {
-            expression += lastAnswer;
-            updateDisplay();
-            return;
-        }
-
-        if (value === "π") {
-            expression += "π";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "e") {
-            expression += "e";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "sin") {
-            expression += "sin(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "cos") {
-            expression += "cos(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "tan") {
-            expression += "tan(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "sin⁻¹") {
-            expression += "asin(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "cos⁻¹") {
-            expression += "acos(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "tan⁻¹") {
-            expression += "atan(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "log") {
-            expression += "log(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "ln") {
-            expression += "ln(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "√") {
-            expression += "sqrt(";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "x²") {
-            expression += "**2";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "x³") {
-            expression += "**3";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "xʸ") {
-            expression += "**";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "%") {
-            expression += "/100";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "!") {
-            expression += "!";
-            updateDisplay();
-            return;
-        }
-
-        if (value === "x⁻¹") {
-            expression = `1/(${expression})`;
-            updateDisplay();
-            return;
-        }
-
-        if (value === "=") {
-
-            try {
-
-                let exp = expression;
-                console.log("Expression:", expression);
-                console.log("Exp:", exp);
-
-                exp = exp.replace(/π/g, Math.PI);
-                exp = exp.replace(/\be\b/g, Math.E);
-
-                exp = exp.replace(
-                    /sqrt\(([^)]+)\)/g,
-                    (_, x) => Math.sqrt(eval(x))
-                );
-
-                exp = exp.replace(
-                    /log\(([^)]+)\)/g,
-                    (_, x) => Math.log10(eval(x))
-                );
-
-                exp = exp.replace(
-                    /ln\(([^)]+)\)/g,
-                    (_, x) => Math.log(eval(x))
-                );
-
-                exp = exp.replace(
-                    /Math\.exp\(([^)]+)\)/g,
-                    (_, x) => Math.exp(eval(x))
-                );
-
-                exp = exp.replace(
-                    /abs\(([^)]+)\)/g,
-                    (_, x) => Math.abs(eval(x))
-                );
-
-                exp = exp.replace(
-                    /cbrt\(([^)]+)\)/g,
-                    (_, x) => Math.cbrt(eval(x))
-                );
-
-                exp = exp.replace(
-                    /round\(([^)]+)\)/g,
-                    (_, x) => Math.round(eval(x))
-                );
-
-                exp = exp.replace(
-                    /floor\(([^)]+)\)/g,
-                    (_, x) => Math.floor(eval(x))
-                );
-
-                exp = exp.replace(
-                    /ceil\(([^)]+)\)/g,
-                    (_, x) => Math.ceil(eval(x))
-                );
-
-                exp = exp.replace(/(\d+)!/g, (_, x) => factorial(Number(x)));
-
-                exp = exp.replace(
-                    /nPr\(([^,]+),([^)]+)\)/g,
-                    (_, n, r) => nPr(
-                        Number(eval(n)),
-                        Number(eval(r))
-                    )
-                );
-
-                exp = exp.replace(
-                    /nCr\(([^,]+),([^)]+)\)/g,
-                    (_, n, r) => nCr(
-                        Number(eval(n)),
-                        Number(eval(r))
-                    )
-                );
-
-                exp = exp.replace(/asin\(([^)]+)\)/g, (_, x) => {
-
-                    let result = Math.asin(eval(x));
-
-                    if (angleMode === "DEG") {
-                        result = result * 180 / Math.PI;
-                    }
-
-                    return result;
-                });
-
-                exp = exp.replace(/acos\(([^)]+)\)/g, (_, x) => {
-
-                    let result = Math.acos(eval(x));
-
-                    if (angleMode === "DEG") {
-                        result = result * 180 / Math.PI;
-                    }
-
-                    return result;
-                });
-
-                exp = exp.replace(/atan\(([^)]+)\)/g, (_, x) => {
-
-                    let result = Math.atan(eval(x));
-
-                    if (angleMode === "DEG") {
-                        result = result * 180 / Math.PI;
-                    }
-
-                    return result;
-                });
-
-                exp = exp.replace(/sin\(([^)]+)\)/g, (_, x) => {
-
-                    let val = eval(x);
-
-                    if (angleMode === "DEG") {
-                        val = val * Math.PI / 180;
-                    }
-
-                    return Math.sin(val);
-                });
-
-                exp = exp.replace(/cos\(([^)]+)\)/g, (_, x) => {
-
-                    let val = eval(x);
-
-                    if (angleMode === "DEG") {
-                        val = val * Math.PI / 180;
-                    }
-
-                    return Math.cos(val);
-                });
-
-                exp = exp.replace(/tan\(([^)]+)\)/g, (_, x) => {
-
-                    let val = eval(x);
-
-                    if (angleMode === "DEG") {
-                        val = val * Math.PI / 180;
-                    }
-
-                    return Math.tan(val);
-                });
-
-                const answer = eval(exp);
-
-                history.push(`${expression} = ${answer}`);
-
-                if (history.length > 50) {
-                    history.shift();
-                }
-
-                lastAnswer = answer;
-
-                resultDisplay.textContent = answer;
-
-                expression = answer.toString();
-
-                updateDisplay();
-
-            } catch {
-
-                resultDisplay.textContent = "Error";
-                expression = "";
-                updateDisplay();
-            }
-
-            return;
-        }
-
-        expression += value;
-        updateDisplay();
-
+  }
+  function memoryAction(action) {
+    if (action === "memory-clear") state.memory = 0;
+    if (action === "memory-recall") appendInput(`(${Engine.formatResult(state.memory)})`);
+    if (action === "memory-add") state.memory += state.result;
+    if (action === "memory-subtract") state.memory -= state.result;
+    Store.save("memory", state.memory); updateDisplay();
+    if (action !== "memory-recall") setMessage(action === "memory-clear" ? "Memory cleared" : "Memory updated");
+  }
+  function handleAction(action) {
+    if (action === "clear") clearCalculator();
+    else if (action === "delete") deleteInput();
+    else if (action === "equals") evaluateCurrent();
+    else if (action === "square") square(2);
+    else if (action === "cube") square(3);
+    else if (action === "reciprocal") wrapExpression("1÷(");
+    else if (action === "sign") toggleSign();
+    else if (action.startsWith("memory-")) memoryAction(action);
+  }
+
+  document.querySelectorAll("[data-input], [data-action]").forEach(button => button.addEventListener("click", () => {
+    if (button.dataset.input !== undefined) appendInput(button.dataset.input); else handleAction(button.dataset.action);
+  }));
+  document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+    state.angleMode = button.dataset.mode; Store.save("angle-mode", state.angleMode);
+    document.querySelectorAll("[data-mode]").forEach(item => { const active = item.dataset.mode === state.angleMode; item.classList.toggle("active", active); item.setAttribute("aria-pressed", String(active)); });
+    setMessage(`${state.angleMode === "DEG" ? "Degree" : "Radian"} mode`); updateDisplay();
+  }));
+
+  function renderHistory() {
+    elements.historyList.replaceChildren(); elements.historyEmpty.hidden = state.history.length > 0;
+    state.history.forEach(entry => {
+      const item = document.createElement("li"); item.className = "history-item";
+      const reuse = document.createElement("button"); reuse.type = "button"; reuse.className = "history-reuse";
+      const expression = document.createElement("span"); expression.textContent = entry.expression;
+      const result = document.createElement("strong"); result.textContent = `= ${entry.result}`;
+      const meta = document.createElement("small"); meta.textContent = `${entry.angleMode} · ${new Date(entry.timestamp).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}`;
+      reuse.append(expression, result, meta); reuse.addEventListener("click", () => { state.expression = entry.expression; state.justEvaluated = false; updateDisplay(); setMessage("History expression restored"); });
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-delete"; remove.setAttribute("aria-label", `Delete ${entry.expression} from history`); remove.textContent = "×";
+      remove.addEventListener("click", () => { state.history = state.history.filter(value => value.id !== entry.id); Store.save("history", state.history); renderHistory(); });
+      item.append(reuse, remove); elements.historyList.append(item);
     });
+  }
+  elements.clearHistory.addEventListener("click", () => { state.history = []; Store.remove("history"); renderHistory(); setMessage("History cleared"); });
+  elements.historyToggle.addEventListener("click", () => {
+    const open = elements.historyPanel.classList.toggle("open"); elements.historyToggle.setAttribute("aria-expanded", String(open));
+  });
+  elements.scientificToggle.addEventListener("click", () => {
+    const collapsed = elements.scientificKeys.classList.toggle("collapsed"); elements.scientificToggle.setAttribute("aria-expanded", String(!collapsed)); elements.scientificToggle.querySelector("span").textContent = collapsed ? "⌄" : "⌃";
+  });
 
-});
+  function applyTheme(theme) {
+    state.theme = theme; document.documentElement.dataset.theme = theme; Store.save("theme", theme);
+    const next = theme === "dark" ? "light" : "dark"; elements.theme.setAttribute("aria-label", `Switch to ${next} theme`);
+  }
+  elements.theme.addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
 
-/* ==========================
-    SCIENTIFIC+ BUTTONS
-========================== */
-
-scientificButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const value = button.textContent;
-
-        if (value === "nPr") {
-            expression += "nPr(";
-        } else if (value === "nCr") {
-            expression += "nCr(";
-        } else if (value === "10ˣ") {
-            expression += "10**(";
-        } else if (value === "eˣ") {
-            expression += "Math.exp(";
-        } else if (value === "|x|") {
-            expression += "abs(";
-        } else if (value === "∛x") {
-            expression += "cbrt(";
-        } else if (value === "Rand()") {
-            expression += Math.random().toFixed(6);
-        } else if (value === "Round()") {
-            expression += "round(";
-        } else if (value === "Floor()") {
-            expression += "floor(";
-        } else if (value === "Ceil()") {
-            expression += "ceil(";
-        } else {
-            resultDisplay.textContent =
-                `${value} coming soon`;
-        }
-
-        updateDisplay();
-
-    });
-
-});
-
-/* ==========================
-     KEYBOARD SUPPORT
-========================== */
-
-document.addEventListener("keydown", (event) => {
-
-    if ("0123456789+-*/().%".includes(event.key)) {
-        expression += event.key;
-        updateDisplay();
+  function setVoiceState(value, message) {
+    elements.voiceState.dataset.state = value; elements.voiceState.textContent = message;
+    elements.voiceButton.classList.toggle("listening", value === "listening"); elements.voiceButton.setAttribute("aria-pressed", String(value === "listening"));
+  }
+  function processTranscript(transcript) {
+    elements.transcript.textContent = `Heard: “${transcript}”`;
+    const command = Voice.parseVoiceCommand(transcript);
+    if (command.type === "action") { handleAction(command.action); setVoiceState("success", "Command applied"); return; }
+    if (command.type === "expression") {
+      state.expression = Engine.displayExpression(command.expression); state.justEvaluated = false; updateDisplay();
+      if (evaluateCurrent("voice")) setVoiceState("success", "Voice result ready"); else setVoiceState("error", "Could not calculate");
+      return;
     }
+    setVoiceState("error", "Command not recognized"); setMessage(command.message, true);
+  }
+  function createRecognition() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) return null;
+    const recognition = new Recognition(); recognition.lang = "en-US"; recognition.interimResults = false; recognition.continuous = false;
+    recognition.onstart = () => { state.listening = true; setVoiceState("listening", "Listening…"); setMessage("Speak a calculation"); };
+    recognition.onresult = event => { setVoiceState("processing", "Processing…"); processTranscript(event.results[0][0].transcript); };
+    recognition.onerror = event => {
+      state.listening = false; const denied = ["not-allowed", "service-not-allowed"].includes(event.error);
+      setVoiceState("error", denied ? "Microphone denied" : "Voice error"); setMessage(denied ? "Microphone access was denied" : "Voice recognition could not continue", true);
+    };
+    recognition.onend = () => { state.listening = false; if (elements.voiceState.dataset.state === "listening") setVoiceState("idle", "Voice ready"); };
+    return recognition;
+  }
+  elements.voiceButton.addEventListener("click", () => {
+    if (state.listening && state.recognition) { state.recognition.abort(); state.listening = false; setVoiceState("idle", "Voice cancelled"); return; }
+    if (!state.recognition) state.recognition = createRecognition();
+    if (!state.recognition) { setVoiceState("error", "Voice unavailable"); setMessage("Voice recognition is not supported in this browser", true); return; }
+    try { state.recognition.start(); } catch { setMessage("Voice recognition is already active", true); }
+  });
 
-    if (event.key === "Enter") {
+  document.addEventListener("keydown", event => {
+    if (event.target.matches("input, textarea, select")) return;
+    const keyMap = { "*":"×", "/":"÷", "-":"−", "^":"^" };
+    if (/^[0-9+().,%!]$/.test(event.key) || keyMap[event.key]) { event.preventDefault(); appendInput(keyMap[event.key] || event.key); }
+    else if (event.key === "Enter" || event.key === "=") { event.preventDefault(); evaluateCurrent(); }
+    else if (event.key === "Backspace") { event.preventDefault(); deleteInput(); }
+    else if (event.key === "Escape") { event.preventDefault(); clearCalculator(); }
+  });
 
-        event.preventDefault();
-
-        const equalButton = [...buttons]
-            .find(btn => btn.textContent === "=");
-
-        if (equalButton) {
-            equalButton.click();
-        }
-    }
-
-    if (event.key === "Backspace") {
-        expression = expression.slice(0, -1);
-        updateDisplay();
-    }
-
-    if (event.key === "Escape") {
-        expression = "";
-        resultDisplay.textContent = "0";
-        updateDisplay();
-    }
-});
+  applyTheme(state.theme === "light" ? "light" : "dark"); renderHistory(); updateDisplay(); showResult(0);
+  document.querySelectorAll("[data-mode]").forEach(item => { const active = item.dataset.mode === state.angleMode; item.classList.toggle("active", active); item.setAttribute("aria-pressed", String(active)); });
+})();

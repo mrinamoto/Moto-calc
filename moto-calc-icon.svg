@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Moto Calc logo</title>
+  <rect width="128" height="128" rx="28" fill="#0d1426"/>
+  <path d="M28 84V43l19 28 17-28 17 28 19-28v41" fill="none" stroke="#8b7cff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 99h8m11 0h8m11 0h8m11 0h8" stroke="#31d9e6" stroke-width="7" stroke-linecap="round"/>
+</svg>

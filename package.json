@@ -1,0 +1,15 @@
+{
+  "name": "moto-calc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A modern scientific calculator with voice-controlled input, expression history, responsive design, and accurate mathematical formatting.",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "lint": "node --check calculator-engine.js && node --check voice-parser.js && node --check storage.js && node --check script.js",
+    "typecheck": "node --check calculator-engine.js && node --check voice-parser.js && node --check storage.js && node --check script.js",
+    "build": "node scripts/build.js"
+  },
+  "keywords": ["calculator", "scientific-calculator", "voice-calculator", "speech-recognition", "accessibility"],
+  "license": "UNLICENSED"
+}
